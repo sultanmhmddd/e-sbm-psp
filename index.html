@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>E-SBM | Portal Standar Biaya Masukan</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="shortcut icon" href="logo.png">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="pg">
+  <div class="pgh"><div class="sp"></div></div>
+  <div class="pgb"><div class="pgc">
+
+    <!-- Kop surat khusus mode cetak -->
+    <div class="kop" aria-hidden="true">
+      <img src="logo.png" alt="" width="66" height="66" onerror="this.onerror=function(){this.remove()};this.src='images.png'">
+      <div class="kt">
+        <b>KEMENTERIAN PERTANIAN REPUBLIK INDONESIA</b>
+        <b>DIREKTORAT JENDERAL PRASARANA DAN SARANA PERTANIAN</b>
+        <span id="kopDoc">Standar Biaya Masukan (KMK Nomor 296 Tahun 2026)</span>
+      </div>
+    </div>
+    <div class="kopm" aria-hidden="true"><b id="kopq"></b><span id="kopd"></span></div>
+
+    <!-- Header Tunggal Profesional -->
+    <header class="site-header">
+      <div class="wrap header-bar">
+        <div class="brand">
+          <img class="logo" src="logo.png" alt="Logo Kementerian Pertanian" width="54" height="54" fetchpriority="high" onerror="this.onerror=function(){this.remove()};this.src='images.png'">
+          <div class="brand-text">
+            <strong>E-SBM</strong>
+            <span>Portal Standar Biaya Masukan &bull; Ditjen PSP</span>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="doc-picker">
+            <label for="docSelect" class="sr-only">Pilih Sumber Dokumen KMK</label>
+            <select id="docSelect" class="doc-select" aria-label="Pilih dokumen KMK aktif"></select>
+            <button id="deleteDocBtn" class="btn-icon-danger" type="button" title="Hapus dokumen KMK terpilih" aria-label="Hapus dokumen KMK terpilih" hidden>&times;</button>
+          </div>
+
+          <a id="pdf" class="btn-header-ghost" target="_blank" rel="noopener">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h5M8 14h5"/></svg>
+            <span>Lihat PDF</span>
+          </a>
+
+          <button id="openUploadTop" class="btn-upload" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m0 0L6 7m4-4l4 4"/><path d="M3 13v3a1 1 0 001 1h12a1 1 0 001-1v-3"/></svg>
+            <span>Unggah KMK</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bilah Pencarian & Filter Daerah -->
+    <section class="search-toolbar" aria-label="Pencarian tarif berdasarkan daerah">
+      <div class="wrap search-toolbar-inner">
+        <div class="search-main">
+          <label class="search-label" for="q">Cari Tarif Daerah</label>
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg>
+              <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Ketik nama provinsi atau kota (contoh: Aceh, Surabaya, Jogja, NTT)..." autocomplete="off">
+              <button id="x" type="button" hidden>Hapus</button>
+            </div>
+            <div class="ch" id="ch" aria-label="Pilihan cepat daerah"></div>
+          </div>
+        </div>
+
+        <div class="toolbar-meta">
+          <div class="active-doc-info">
+            <span class="meta-k">Dokumen Aktif</span>
+            <strong id="docBadge">KMK Nomor 296 Tahun 2026</strong>
+            <span id="docMeta" class="meta-sub">8 Kategori Biaya, 38 Provinsi</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ruang Kerja Utama: Navigasi Poin (Kiri) + Daftar Tarif (Kanan) -->
+    <div class="wrap workspace">
+      <aside class="side" aria-label="Daftar kategori biaya">
+        <div class="side-head">
+          <h2>Kategori Biaya</h2>
+          <div class="ac">
+            <button id="oa" type="button">Buka semua</button>
+            <span aria-hidden="true">/</span>
+            <button id="ca" type="button">Tutup semua</button>
+          </div>
+        </div>
+        <nav id="nav" class="nav" aria-label="Lompat ke poin biaya"></nav>
+      </aside>
+
+      <main class="content">
+        <!-- Keterangan ringkas saat belum mencari -->
+        <div id="guideCard" class="intro-bar">
+          <p>Pilih atau ketik nama provinsi, kabupaten, atau kota di atas untuk menyaring tarif perjalanan dinas, penginapan, rapat, konsumsi, dan sewa kendaraan.</p>
+          <span class="intro-counts"><strong id="factPoin">8 Poin Biaya</strong> &bull; <strong id="factProv">38 Provinsi</strong></span>
+        </div>
+
+        <!-- Bar status hasil pencarian + tombol ekspor -->
+        <div id="st" class="st" hidden>
+          <span id="sum" aria-live="polite"></span>
+          <div class="act" id="act">
+            <button type="button" data-a="xlsx">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5"/><path d="M4 15v2h12v-2"/></svg>
+              <span>Unduh Excel</span>
+            </button>
+            <button type="button" data-a="print">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7V3h10v4"/><rect x="3" y="7" width="14" height="7"/><path d="M6 11h8v6H6z"/></svg>
+              <span>Cetak</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar kartu 8 poin -->
+        <div id="out"></div>
+      </main>
+    </div>
+
+    <!-- Footer Profesional Instansi -->
+    <footer>
+      <div class="wrap footer-grid">
+        <div class="fcol fbrand">
+          <div class="fbrand-head">
+            <img src="logo.png" alt="Logo Kementerian Pertanian" width="44" height="44" onerror="this.style.display='none'">
+            <div>
+              <strong>Kementerian Pertanian Republik Indonesia</strong>
+              <span>Direktorat Jenderal Prasarana dan Sarana Pertanian</span>
+            </div>
+          </div>
+          <p>E-SBM (Portal Standar Biaya Masukan) merupakan layanan internal untuk pencarian dan rekapitulasi tarif Standar Biaya Masukan sesuai Keputusan Menteri Keuangan yang berlaku.</p>
+        </div>
+
+        <div class="fcol faddress">
+          <h4>Alamat Kantor Pusat</h4>
+          <address>
+            <strong>Direktorat Jenderal Prasarana dan Sarana Pertanian</strong><br>
+            Kantor Pusat Kementerian Pertanian<br>
+            Jl. Harsono RM. No. 3 Ragunan, Pasar Minggu<br>
+            Jakarta Selatan 12550, DKI Jakarta
+          </address>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="wrap footer-bottom-inner">
+          <span>Direktorat Jenderal Prasarana dan Sarana Pertanian, Kementerian Pertanian Republik Indonesia</span>
+        </div>
+      </div>
+    </footer>
+
+  </div></div>
+  <div class="pgf"><div class="sp"></div></div>
+</div>
+
+<!-- Modal Unggah File KMK Baru -->
+<div id="kmkModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle">Tambah atau Perbarui Dokumen KMK</h2>
+        <p>Unggah berkas PDF resmi Keputusan Menteri Keuangan tentang Standar Biaya Masukan.</p>
+      </div>
+      <button id="closeModal" class="modal-close" type="button" aria-label="Tutup jendela">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="notice-info">
+        <strong>Validasi Dokumen Otomatis:</strong> Sistem hanya menerima berkas PDF resmi <em>KMK Standar Biaya Masukan</em>. Berkas PDF lain (surat biasa, laporan, atau faktur) akan ditolak otomatis.
+      </div>
+
+      <label id="dropZone" class="drop-zone" for="kmkFileInput">
+        <input id="kmkFileInput" type="file" accept=".pdf,application/pdf" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <strong>Klik di sini untuk memilih file PDF KMK</strong>
+        <span>atau seret dan lepaskan file PDF ke area ini</span>
+      </label>
+
+      <div id="uploadProgress" class="upload-progress" hidden>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <p id="progressText">Memeriksa dokumen...</p>
+      </div>
+
+      <div id="uploadError" class="upload-alert error" role="alert" hidden>
+        <strong>Berkas Ditolak</strong>
+        <p id="uploadErrorMsg"></p>
+      </div>
+
+      <div id="uploadSuccess" class="upload-alert success" hidden>
+        <strong>Dokumen KMK Valid dan Siap Digunakan</strong>
+        <p id="uploadSuccessMsg"></p>
+        <div class="modal-actions">
+          <button id="applyUploadedBtn" class="btn-primary" type="button">Terapkan Dokumen Ini Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="lib/pdf.min.js" defer></script>
+<script src="lib/gsap.min.js" defer></script>
+<script src="lib/ScrollTrigger.min.js" defer></script>
+<script src="kmk-parser.js" defer></script>
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
