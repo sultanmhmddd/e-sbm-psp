@@ -359,7 +359,9 @@ function bodyHTML(o) {
 }
 
 function card(o, n) {
-  const sub = n ? n + ' data, hal. ' + o.halaman : 'tidak ada data';
+  const numStr = String(o.id).padStart(2, '0');
+  const sub = n ? 'Halaman ' + o.halaman + ' pada dokumen KMK' : 'Tidak ada data untuk daerah ini';
+  const countText = n ? n + ' data' : '0 data';
   const body = !ctx
     ? ''
     : n
@@ -375,12 +377,14 @@ function card(o, n) {
     '"' +
     (ctx ? ' open data-r="1"' : '') +
     '><summary><span class="no">' +
-    o.id +
+    numStr +
     '</span><span class="t"><b>' +
     E(o.judul) +
     '</b><small>' +
     sub +
-    '</small></span>' +
+    '</small></span><span class="row-count">' +
+    countText +
+    '</span>' +
     CH +
     '</summary><div class="b">' +
     body +
@@ -454,9 +458,10 @@ function draw(raw) {
   $('nav').innerHTML = (D.poin || [])
     .map(
       (o, i) =>
-        `<a class="ni${ctx && !ns[i] ? ' off' : ''}" href="#poin-${o.id}"><span class="no">${o.id}</span><span>${
-          SHORT[i] || o.judul
-        }</span><span class="ct">${ns[i] || '–'}</span></a>`
+        `<a class="ni${ctx && !ns[i] ? ' off' : ''}" href="#poin-${o.id}"><span class="no">${String(o.id).padStart(
+          2,
+          '0'
+        )}</span><span>${SHORT[i] || o.judul}</span><span class="ct">${ns[i] || '–'}</span></a>`
     )
     .join('');
 
@@ -480,11 +485,11 @@ function initMotion() {
   if (window.ScrollTrigger) {
     window.gsap.registerPlugin(window.ScrollTrigger);
   }
-  window.gsap.from('.search-toolbar, .side', {
-    y: 10,
+  window.gsap.from('.hero-copy, .active-doc-frame, .side', {
+    y: 8,
     opacity: 0,
-    duration: 0.35,
-    stagger: 0.06,
+    duration: 0.3,
+    stagger: 0.05,
     ease: 'power2.out',
     clearProps: 'transform,opacity'
   });

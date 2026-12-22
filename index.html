@@ -6,6 +6,9 @@
   <title>E-SBM | Portal Standar Biaya Masukan</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="shortcut icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -25,25 +28,25 @@
     </div>
     <div class="kopm" aria-hidden="true"><b id="kopq"></b><span id="kopd"></span></div>
 
-    <!-- Header Tunggal Profesional -->
-    <header class="site-header">
-      <div class="wrap header-bar">
+    <!-- Masthead Editorial Menyatu dengan Kanvas -->
+    <header class="masthead">
+      <div class="wrap masthead-bar">
         <div class="brand">
-          <img class="logo" src="logo.png" alt="Logo Kementerian Pertanian" width="54" height="54" fetchpriority="high" onerror="this.onerror=function(){this.remove()};this.src='images.png'">
+          <img class="logo" src="logo.png" alt="Logo Kementerian Pertanian" width="52" height="52" fetchpriority="high" onerror="this.onerror=function(){this.remove()};this.src='images.png'">
           <div class="brand-text">
             <strong>E-SBM</strong>
-            <span>Portal Standar Biaya Masukan &bull; Ditjen PSP</span>
+            <span>Portal Standar Biaya Masukan</span>
           </div>
         </div>
 
-        <div class="header-controls">
+        <div class="masthead-controls">
           <div class="doc-picker">
             <label for="docSelect" class="sr-only">Pilih Sumber Dokumen KMK</label>
             <select id="docSelect" class="doc-select" aria-label="Pilih dokumen KMK aktif"></select>
             <button id="deleteDocBtn" class="btn-icon-danger" type="button" title="Hapus dokumen KMK terpilih" aria-label="Hapus dokumen KMK terpilih" hidden>&times;</button>
           </div>
 
-          <a id="pdf" class="btn-header-ghost" target="_blank" rel="noopener">
+          <a id="pdf" class="link-action" target="_blank" rel="noopener">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h5M8 14h5"/></svg>
             <span>Lihat PDF</span>
           </a>
@@ -56,53 +59,57 @@
       </div>
     </header>
 
-    <!-- Bilah Pencarian & Filter Daerah -->
-    <section class="search-toolbar" aria-label="Pencarian tarif berdasarkan daerah">
-      <div class="wrap search-toolbar-inner">
-        <div class="search-main">
-          <label class="search-label" for="q">Cari Tarif Daerah</label>
-          <div class="search-row">
-            <div class="search-input-wrap">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg>
-              <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Ketik nama provinsi atau kota (contoh: Aceh, Surabaya, Jogja, NTT)..." autocomplete="off">
-              <button id="x" type="button" hidden>Hapus</button>
-            </div>
-            <div class="ch" id="ch" aria-label="Pilihan cepat daerah"></div>
+    <!-- Area Pencarian Editorial -->
+    <section class="search-hero" aria-label="Pencarian tarif berdasarkan daerah">
+      <div class="wrap search-hero-inner">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <h1>Cari tarif perjalanan dinas dan rapat menurut daerah.</h1>
+            <p>Ketik nama provinsi, kabupaten, atau kota untuk menyaring seluruh kategori Standar Biaya Masukan tanpa membuka PDF ratusan halaman.</p>
           </div>
-        </div>
-
-        <div class="toolbar-meta">
-          <div class="active-doc-info">
+          <div class="active-doc-frame" aria-label="Dokumen KMK aktif">
             <span class="meta-k">Dokumen Aktif</span>
             <strong id="docBadge">KMK Nomor 296 Tahun 2026</strong>
             <span id="docMeta" class="meta-sub">8 Kategori Biaya, 38 Provinsi</span>
           </div>
         </div>
+
+        <div class="search-box-row">
+          <label class="sr-only" for="q">Cari Tarif Daerah</label>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg>
+            <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Ketik provinsi atau kota, misalnya: Aceh, Surabaya, Jogja, atau NTT" autocomplete="off">
+            <button id="x" type="button" hidden>Hapus</button>
+          </div>
+        </div>
+
+        <div class="quick-row">
+          <span class="quick-label">Pencarian cepat:</span>
+          <div class="ch" id="ch" aria-label="Pilihan cepat daerah"></div>
+        </div>
       </div>
     </section>
 
-    <!-- Ruang Kerja Utama: Navigasi Poin (Kiri) + Daftar Tarif (Kanan) -->
+    <!-- Ruang Kerja Utama: Daftar Isi (Kiri) + Indeks Tarif Horizontal (Kanan) -->
     <div class="wrap workspace">
-      <aside class="side" aria-label="Daftar kategori biaya">
+      <aside class="side" aria-label="Daftar isi kategori biaya">
         <div class="side-head">
-          <h2>Kategori Biaya</h2>
-          <div class="ac">
-            <button id="oa" type="button">Buka semua</button>
-            <span aria-hidden="true">/</span>
-            <button id="ca" type="button">Tutup semua</button>
-          </div>
+          <h2>Daftar Isi</h2>
+        </div>
+        <div class="ac">
+          <button id="oa" type="button">Buka semua</button>
+          <span aria-hidden="true">/</span>
+          <button id="ca" type="button">Tutup semua</button>
         </div>
         <nav id="nav" class="nav" aria-label="Lompat ke poin biaya"></nav>
       </aside>
 
       <main class="content">
-        <!-- Keterangan ringkas saat belum mencari -->
-        <div id="guideCard" class="intro-bar">
-          <p>Pilih atau ketik nama provinsi, kabupaten, atau kota di atas untuk menyaring tarif perjalanan dinas, penginapan, rapat, konsumsi, dan sewa kendaraan.</p>
-          <span class="intro-counts"><strong id="factPoin">8 Poin Biaya</strong> &bull; <strong id="factProv">38 Provinsi</strong></span>
+        <div id="guideCard" class="intro-line">
+          <span>Menampilkan ringkasan seluruh wilayah. Ketik nama daerah di atas untuk menyaring tarif spesifik.</span>
+          <span class="intro-counts"><strong id="factPoin">8 Poin Biaya</strong> / <strong id="factProv">38 Provinsi</strong></span>
         </div>
 
-        <!-- Bar status hasil pencarian + tombol ekspor -->
         <div id="st" class="st" hidden>
           <span id="sum" aria-live="polite"></span>
           <div class="act" id="act">
@@ -117,12 +124,11 @@
           </div>
         </div>
 
-        <!-- Daftar kartu 8 poin -->
-        <div id="out"></div>
+        <div id="out" class="ledger"></div>
       </main>
     </div>
 
-    <!-- Footer Profesional Instansi -->
+    <!-- Footer Editorial Instansi -->
     <footer>
       <div class="wrap footer-grid">
         <div class="fcol fbrand">
