@@ -941,13 +941,19 @@ $('openUploadTop').onclick = openModal;
 $('closeModal').onclick = closeModal;
 
 const backToTopBtn = $('backToTop');
+const footerEl = document.querySelector('footer');
 function updateBackToTop() {
   backToTopBtn.hidden = window.scrollY < 360;
+  if (backToTopBtn.hidden || !footerEl) return;
+  const footerTop = footerEl.getBoundingClientRect().top;
+  const overlap = Math.max(0, window.innerHeight - footerTop);
+  backToTopBtn.style.bottom = (22 + overlap) + 'px';
 }
 backToTopBtn.onclick = () => {
   window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
 };
 addEventListener('scroll', updateBackToTop, { passive: true });
+addEventListener('resize', updateBackToTop, { passive: true });
 updateBackToTop();
 
 $('kmkModal').onclick = e => {
