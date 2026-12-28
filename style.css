@@ -913,6 +913,36 @@ footer {
 }
 .btn-primary:hover { background: var(--brand-secondary); }
 
+/* Tombol Kembali ke Atas */
+.back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: #FFFFFF;
+  font: 600 0.88rem var(--font-sans);
+  box-shadow: 0 8px 20px rgba(22, 48, 20, 0.25);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.back-to-top[hidden] { display: none; }
+.back-to-top:hover { background: var(--brand-secondary); transform: translateY(-2px); }
+.back-to-top svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: square;
+}
+
 /* Responsive */
 @media screen and (max-width: 960px) {
   .workspace { grid-template-columns: 1fr; gap: 24px; }
@@ -980,7 +1010,7 @@ footer {
   .sp { display: block; height: 14mm; }
   .pgc { padding: 0 12mm; }
   .c > summary { break-after: avoid; break-inside: avoid; }
-  .masthead, .search-hero, .side, .st, .intro-line, .modal-backdrop, .footer-bottom { display: none !important; }
+  .masthead, .search-hero, .side, .st, .intro-line, .modal-backdrop, .footer-bottom, .back-to-top { display: none !important; }
   .wrap { padding-inline: 0; }
   .workspace { display: block; padding: 0; }
   .kop {

@@ -17,10 +17,28 @@ if (!is_dir($uploadDir)) {
     }
 }
 
-// Lindungi folder uploads agar tidak bisa mengeksekusi skrip PHP
+// Lindungi folder uploads agar tidak bisa mengeksekusi skrip PHP (aman untuk Apache/PHP-FPM/LiteSpeed)
 $htaccess = $uploadDir . DIRECTORY_SEPARATOR . '.htaccess';
-if (!file_exists($htaccess)) {
-    @file_put_contents($htaccess, "php_flag engine off\nOptions -ExecCGI -Indexes\n");
+$htaccessRules = <<<'HTACCESS'
+Options -Indexes
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|php8|phar|cgi|pl|py|sh)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+HTACCESS;
+if (!file_exists($htaccess) || strpos((string) @file_get_contents($htaccess), 'php_flag engine off') === 0) {
+    @file_put_contents($htaccess, $htaccessRules . "\n");
 }
 
 function jsonOut(int $status, array $payload): void {
@@ -62,7 +80,20 @@ if ($action === 'list' && $_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 if ($action === 'upload' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (empty($_FILES) && empty($_POST) && !empty($_SERVER['CONTENT_LENGTH'])) {
+        jsonOut(413, [
+            'ok' => false,
+            'error' => 'Ukuran file PDF melebihi batas post_max_size di server PHP. Hubungi Tim IT untuk menaikkannya.'
+        ]);
+    }
     if (empty($_FILES['pdf']) || $_FILES['pdf']['error'] !== UPLOAD_ERR_OK) {
+        $errCode = $_FILES['pdf']['error'] ?? -1;
+        if ($errCode === UPLOAD_ERR_INI_SIZE || $errCode === UPLOAD_ERR_FORM_SIZE) {
+            jsonOut(413, [
+                'ok' => false,
+                'error' => 'Ukuran file PDF melebihi batas upload_max_filesize di server PHP. Hubungi Tim IT untuk menaikkannya.'
+            ]);
+        }
         jsonOut(400, ['ok' => false, 'error' => 'File PDF tidak diterima oleh server.']);
     }
     $docJson = $_POST['doc'] ?? '';

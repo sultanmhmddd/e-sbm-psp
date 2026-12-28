@@ -170,6 +170,15 @@ async function fetchServerDocs() {
   }
 }
 
+async function parseJsonSafe(res) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 async function uploadDocToServer(doc) {
   const fd = new FormData();
   fd.append('pdf', doc.pdfBlob, doc.fileName || doc.id + '.pdf');
@@ -184,9 +193,15 @@ async function uploadDocToServer(doc) {
   };
   fd.append('doc', JSON.stringify(metaDoc));
   const res = await fetch('api.php?action=upload', { method: 'POST', body: fd });
-  const payload = await res.json();
+  const payload = await parseJsonSafe(res);
   if (!res.ok || !payload || !payload.ok || !payload.doc) {
-    throw new Error((payload && payload.error) || 'Gagal menyimpan dokumen KMK ke server.');
+    if (res.status === 413) {
+      throw new Error(
+        (payload && payload.error) ||
+          'Ukuran file PDF melebihi batas unggahan server. Hubungi Tim IT untuk menaikkan upload_max_filesize dan post_max_size.'
+      );
+    }
+    throw new Error((payload && payload.error) || `Gagal menyimpan dokumen KMK ke server (HTTP ${res.status}).`);
   }
   return payload.doc;
 }
@@ -197,9 +212,9 @@ async function deleteDocFromServer(id) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id })
   });
-  const payload = await res.json();
+  const payload = await parseJsonSafe(res);
   if (!res.ok || !payload || !payload.ok) {
-    throw new Error((payload && payload.error) || 'Gagal menghapus dokumen KMK di server.');
+    throw new Error((payload && payload.error) || `Gagal menghapus dokumen KMK di server (HTTP ${res.status}).`);
   }
 }
 
@@ -645,7 +660,7 @@ function buildXLSX() {
   const NC = 6;
   const w = [];
   const rows = [
-    { cells: [['Referensi Standar Biaya Masukan', ST.title]] },
+    { cells: [['E-SBM - Portal Standar Biaya Masukan', ST.title]] },
     { cells: [['Sumber: ' + activeDoc.label, ST.note]] },
     { cells: [['Hasil untuk: ' + q, ST.note]] },
     { cells: [['Diunduh pada ' + tgl, ST.note]] },
@@ -682,7 +697,7 @@ function buildXLSX() {
       name: '[Content_Types].xml',
       data:
         XH +
-        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
         sheets
           .map(
             (s, i) =>
@@ -744,7 +759,10 @@ function resetModalState() {
   $('uploadSuccess').hidden = true;
 }
 
+let lastFocusedBeforeModal = null;
+
 function openModal() {
+  lastFocusedBeforeModal = document.activeElement;
   resetModalState();
   $('kmkModal').hidden = false;
   $('closeModal').focus();
@@ -752,6 +770,10 @@ function openModal() {
 
 function closeModal() {
   $('kmkModal').hidden = true;
+  if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+    lastFocusedBeforeModal.focus();
+  }
+  lastFocusedBeforeModal = null;
 }
 
 async function handleSelectedFile(file) {
@@ -917,6 +939,16 @@ $('deleteDocBtn').onclick = async () => {
 
 $('openUploadTop').onclick = openModal;
 $('closeModal').onclick = closeModal;
+
+const backToTopBtn = $('backToTop');
+function updateBackToTop() {
+  backToTopBtn.hidden = window.scrollY < 360;
+}
+backToTopBtn.onclick = () => {
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+};
+addEventListener('scroll', updateBackToTop, { passive: true });
+updateBackToTop();
 
 $('kmkModal').onclick = e => {
   if (e.target === $('kmkModal')) closeModal();
