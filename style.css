@@ -951,13 +951,24 @@ footer {
   .active-doc-frame { width: 100%; }
 }
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 @media screen and (max-width: 700px) {
+  .wrap { padding-inline: 16px; }
   .logo { height: 42px; width: 42px; }
   .brand-text strong { font-size: 1.3rem; }
+  .masthead-controls { width: 100%; gap: 8px; }
+  .doc-picker { flex: 1; min-width: 0; }
   .doc-select { min-width: 0; width: 100%; max-width: none; }
-  .doc-picker { flex: 1; }
   .link-action span, .btn-upload span { display: none; }
-  summary { grid-template-columns: 34px 1fr 20px; gap: 10px; padding: 16px 6px; }
+  .hero-copy { min-width: 0; width: 100%; }
+  .active-doc-frame { min-width: 0; width: 100%; }
+  .search-box-row { width: 100%; }
+  .search-input-wrap { min-width: 0; width: 100%; }
+  summary { grid-template-columns: 34px 1fr 20px; gap: 10px; padding: 16px 12px; }
   summary .row-count { display: none; }
   .b { padding: 12px 10px 20px; border-inline: 0; }
   .btns { width: 100%; flex-direction: column; }
